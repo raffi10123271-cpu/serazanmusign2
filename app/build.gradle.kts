@@ -84,4 +84,7 @@ dependencies {
 
     // Permissions
     implementation("com.google.accompanist:accompanist-permissions:0.37.0")
+
+    // DataStore Preferences untuk penyimpanan lokal permanen
+    implementation("androidx.datastore:datastore-preferences:1.1.1")
 }

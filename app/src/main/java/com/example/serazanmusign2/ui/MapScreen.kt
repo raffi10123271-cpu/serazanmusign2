@@ -4,168 +4,169 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.serazanmusign2.R
+import com.example.serazanmusign2.navigation.Screen
 
 @Composable
-fun MapScreen(navController: NavController) {
+fun MapScreen(
+    navController: NavController
+) {
+    val scrollState = rememberScrollState()
+
+    // 1. BOX UTAMA PALING LUAR
     Box(
         modifier = Modifier.fillMaxSize()
     ) {
-        // 1. Background Peta Penuh
+        // 2. GAMBAR BACKGROUND DITAROH DI LUAR SCAFFOLD
         Image(
             painter = painterResource(id = R.drawable.bg_kota_isyarat),
             contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxSize()
-        )
-
-        // Konten dibuat Scrollable agar muat di semua ukuran layar Pixel
-        Column(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-        ) {
-            // 2. Header (Tombol Back, Title, & Avatar Anak)
+                .offset(y = (-50).dp),
+            contentScale = ContentScale.Crop
+        )
+
+        // 3. SCAFFOLD TRANSPARAN
+        Scaffold(
+            containerColor = Color.Transparent,
+            bottomBar = {
+                AppBottomNavigationBar(navController = navController, currentRoute = Screen.Map.route)
+            }
+        ) { paddingValues ->
+            // 4. KONTEN SCROLLABLE
             Column(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .statusBarsPadding()
-                    .padding(top = 16.dp, start = 16.dp, end = 16.dp)
+                    .fillMaxSize()
+                    .padding(bottom = paddingValues.calculateBottomPadding())
+                    .verticalScroll(scrollState)
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.fillMaxWidth()
+                // Memberi ruang atas untuk Status Bar
+                Spacer(modifier = Modifier.height(36.dp))
+
+                // HEADER ATAS (Tombol Back di Kiri & Judul Presisi di Tengah)
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp),
+                    contentAlignment = Alignment.Center
                 ) {
-                    IconButton(
-                        onClick = { navController.popBackStack() },
+                    // 🛠️ TOMBOL ARROW DIKUNCI DI KIRI DENGAN AREA SENTUH LUAS (RESPONSIF)
+                    Box(
                         modifier = Modifier
-                            .size(48.dp) // 1. MEMPERBESAR area klik & ikon (default biasanya 24.dp - 32.dp)
-                            .offset(x = 8.dp, y = -20.dp) // 2. MEMINDAHKAN posisi (x = kanan/kiri, y = bawah/atas)
+                            .align(Alignment.CenterStart)
+                            .size(48.dp) // Area klik ideal 48.dp
+                            .clip(CircleShape)
+                            .clickable {
+                                navController.navigate(Screen.Home.route) {
+                                    popUpTo(Screen.Home.route) { inclusive = true }
+                                }
+                            },
+                        contentAlignment = Alignment.Center
                     ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back",
-                            tint = Color.Black,
-                            modifier = Modifier.size(36.dp) // Ukuran visual gambarnya saja
+                        Image(
+                            painter = painterResource(id = R.drawable.arrow),
+                            contentDescription = "Kembali ke Beranda",
+                            modifier = Modifier.size(36.dp)
                         )
                     }
 
+                    // TEKS JUDUL DI TENGAH LAYAR
                     Text(
                         text = "peta kota isyarat",
-                        fontSize = 25.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = Color.White,
-                        modifier = Modifier
-                            .weight(1f)
-                            .offset(x = 0.dp, y = -20.dp),
-                        textAlign = TextAlign.Center
+                        fontSize = 22.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White
                     )
-
-                    Spacer(modifier = Modifier.size(48.dp)) // Penyeimbang alignment
                 }
 
-                // Avatar Karakter Anak Perempuan (Sesuai Mockup)
+                Spacer(modifier = Modifier.height(8.dp))
+
+                // AVATAR KARAKTER
                 Image(
                     painter = painterResource(id = R.drawable.avatar_anak_kecil),
-                    contentDescription = "Avatar",
+                    contentDescription = null,
                     modifier = Modifier
-                        .padding(start = 8.dp, top = 4.dp)
-                        .size(64.dp)
-                )
-            }
-
-            // 3. Posisi Kartu Zig-Zag Mengikuti Jalan
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(720.dp) // Ruang untuk penempatan kartu secara vertikal
-            ) {
-                // --- Kartu 1: Rumah Ceria (Kanan Atas) ---
-                MapCardItem(
-                    imageRes = R.drawable.rumah_ceria,
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(top = 10.dp, end = 24.dp)
-                        .width(145.dp),
-                    onClick = { /* Navigasi ke Rumah Ceria */ }
+                        .padding(start = 24.dp)
+                        .size(100.dp)
                 )
 
-                // --- Kartu 2: Sekolah Seru (Kiri Tengah) ---
-                MapCardItem(
-                    imageRes = R.drawable.sekolah_seru,
-                    modifier = Modifier
-                        .align(Alignment.TopStart)
-                        .padding(top = 130.dp, start = 24.dp)
-                        .width(145.dp),
-                    onClick = { /* Navigasi ke Sekolah Seru */ }
-                )
+                Spacer(modifier = Modifier.height(16.dp))
 
-                // --- Kartu 3: Taman Bermain (Kanan Tengah) ---
-                MapCardItem(
-                    imageRes = R.drawable.taman_bermain,
+                // KARTU LOKASI PETA
+                Column(
                     modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(top = 260.dp, end = 24.dp)
-                        .width(145.dp),
-                    onClick = { /* Navigasi ke Taman Bermain */ }
-                )
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    // Item 1: Rumah Ceria (Kanan)
+                    Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
+                        MapLocationItem(imageRes = R.drawable.rumah_ceria) {
+                            navController.navigate(Screen.Quiz.route)
+                        }
+                    }
 
-                // --- Kartu 4: Dunia Buah (Kiri Bawah - Lock) ---
-                MapCardItem(
-                    imageRes = R.drawable.dunia_buah,
-                    modifier = Modifier
-                        .align(Alignment.TopStart)
-                        .padding(top = 390.dp, start = 24.dp)
-                        .width(145.dp),
-                    onClick = { /* Terkunci */ }
-                )
+                    // Item 2: Sekolah Seru (Kiri)
+                    Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterStart) {
+                        MapLocationItem(imageRes = R.drawable.sekolah_seru) {
+                            navController.navigate(Screen.Quiz.route)
+                        }
+                    }
 
-                // --- Kartu 5: Dunia Hewan (Kanan Bawah - Lock) ---
-                MapCardItem(
-                    imageRes = R.drawable.dunia_hewan,
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(top = 450.dp, end = 24.dp)
-                        .width(145.dp),
-                    onClick = { /* Terkunci */ }
-                )
+                    // Item 3: Taman Bermain (Kanan)
+                    Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
+                        MapLocationItem(imageRes = R.drawable.taman_bermain) {
+                            navController.navigate(Screen.Quiz.route)
+                        }
+                    }
+
+                    // Item 4: Dunia Buah (Kiri)
+                    Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterStart) {
+                        MapLocationItem(imageRes = R.drawable.dunia_buah) { }
+                    }
+
+                    // Item 5: Dunia Hewan (Kanan)
+                    Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
+                        MapLocationItem(imageRes = R.drawable.dunia_hewan) { }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(40.dp))
             }
         }
     }
 }
 
+// Sub-component Item Gambar Lokasi
 @Composable
-fun MapCardItem(
+fun MapLocationItem(
     imageRes: Int,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit = {}
+    onClick: () -> Unit
 ) {
-    Card(
-        shape = RoundedCornerShape(18.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
-        modifier = modifier.clickable { onClick() }
-    ) {
-        Image(
-            painter = painterResource(id = imageRes),
-            contentDescription = null,
-            contentScale = ContentScale.FillBounds,
-            modifier = Modifier.fillMaxWidth()
-        )
-    }
+    Image(
+        painter = painterResource(id = imageRes),
+        contentDescription = null,
+        modifier = Modifier
+            .width(120.dp)
+            .aspectRatio(0.75f)
+            .clip(RoundedCornerShape(16.dp))
+            .clickable { onClick() },
+        contentScale = ContentScale.Fit
+    )
 }

@@ -10,12 +10,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccountCircle
-import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -25,337 +24,499 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.example.serazanmusign2.R
 import com.example.serazanmusign2.navigation.Screen
+import com.example.serazanmusign2.ui.viewmodel.UserViewModel
 
 @Composable
-fun HomeScreen(navController: NavController) {
+fun HomeScreen(
+    navController: NavController,
+    viewModel: UserViewModel = viewModel()
+) {
+    val userState by viewModel.userProfile.collectAsState()
     val scrollState = rememberScrollState()
 
     Scaffold(
-        bottomBar = { CustomBottomNavigation(navController) },
-        containerColor = Color(0xFFE8F8F5) // Soft Mint Background
-    ) { innerPadding ->
+        bottomBar = {
+            // Memanggil Bottom Navigation Bar Kustom
+            AppBottomNavigationBar(navController = navController, currentRoute = Screen.Home.route)
+        }
+    ) { paddingValues ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
+                .background(Color(0xFFE8F5E9))
+                .padding(paddingValues)
                 .verticalScroll(scrollState)
-                .padding(16.dp)
+                .padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // --- TOP HEADER ---
+            // 1. HEADER (AVATAR NARA & PROFIL)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.Default.AccountCircle,
-                        contentDescription = "Profile",
-                        tint = Color(0xFF2C3E50),
-                        modifier = Modifier.size(40.dp)
+                    Image(
+                        painter = painterResource(id = R.drawable.avatar_anak_kecil),
+                        contentDescription = "Profil",
+                        modifier = Modifier
+                            .size(42.dp)
+                            .clip(CircleShape)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = "Halo, Nara!",
-                        fontSize = 20.sp,
+                        fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFF00A884)
+                        color = Color(0xFF00897B)
                     )
                 }
+
                 IconButton(onClick = { }) {
                     Icon(
                         imageVector = Icons.Default.Notifications,
-                        contentDescription = "Notification",
-                        tint = Color(0xFF00A884),
-                        modifier = Modifier.size(28.dp)
+                        contentDescription = "Notifikasi",
+                        tint = Color(0xFF00897B),
+                        modifier = Modifier.size(26.dp)
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(14.dp))
+
+            // 2. STATS BAR (LEVEL, BINTANG, STREAK)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Surface(
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(12.dp),
+                    color = Color.White
+                ) {
+                    Column(
+                        modifier = Modifier.padding(8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text("Level", fontSize = 11.sp, color = Color.Gray)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Image(
+                                painter = painterResource(id = R.drawable.icon_bintang),
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(
+                                text = "${userState.level}",
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color(0xFFFFA726)
+                            )
+                        }
+                    }
+                }
+
+                Surface(
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(12.dp),
+                    color = Color.White
+                ) {
+                    Column(
+                        modifier = Modifier.padding(8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text("Bintang", fontSize = 11.sp, color = Color.Gray)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Image(
+                                painter = painterResource(id = R.drawable.icon_bintang),
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(
+                                text = "${userState.totalStars}",
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color(0xFFFFA726)
+                            )
+                        }
+                    }
+                }
+
+                Surface(
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(12.dp),
+                    color = Color.White
+                ) {
+                    Column(
+                        modifier = Modifier.padding(8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text("Streak", fontSize = 11.sp, color = Color.Gray)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("🔥", fontSize = 14.sp)
+                            Spacer(modifier = Modifier.width(2.dp))
+                            Text(
+                                text = "${userState.streakDays} Hari",
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color(0xFFE65100)
+                            )
+                        }
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(14.dp))
+
+            // 3. BANNER PETUALANGAN HARI INI
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(20.dp),
+                color = Color(0xFF80CBC4)
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Image(
+                        painter = painterResource(id = R.drawable.avatar_anak_kecil),
+                        contentDescription = null,
+                        modifier = Modifier.size(120.dp)
+                    )
+
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(
+                            text = "Petualangan\nHari Ini!",
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = Color(0xFF004D40),
+                            lineHeight = 18.sp
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = "Temukan 3 benda di rumah dan pelajari isyaratnya",
+                            fontSize = 9.sp,
+                            color = Color(0xFF004D40),
+                            fontWeight = FontWeight.Medium
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+
+                        Button(
+                            onClick = { navController.navigate(Screen.Quiz.route) },
+                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFF9800)),
+                            shape = RoundedCornerShape(16.dp),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
+                        ) {
+                            Text(
+                                text = "MULAI PETUALANGAN ➔",
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White
+                            )
+                        }
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // 4. MISI HARI INI
+            Text(
+                text = "Misi Hari Ini",
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color(0xFF00695C),
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                color = Color.White
+            ) {
+                Column(
+                    modifier = Modifier.padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    HomeMissionBar(
+                        title = "Pindai 2 benda di rumah",
+                        currentProgress = 0,
+                        maxProgress = 2
+                    )
+                    HomeMissionBar(
+                        title = "Pelajari 1 huruf baru",
+                        currentProgress = if (userState.learnedWords > 0) 1 else 0,
+                        maxProgress = 1
+                    )
+                    HomeMissionBar(
+                        title = "Menangkan 1 Permainan",
+                        currentProgress = if (userState.totalStars > 0) 1 else 0,
+                        maxProgress = 1
                     )
                 }
             }
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // --- STATS CARDS ---
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                StatCard(title = "Level", value = "3", isStar = true)
-                StatCard(title = "Bintang", value = "75", isStar = true)
-                StatCard(title = "Streak", value = "5 Hari", isFire = true)
-            }
-
-            Spacer(modifier = Modifier.height(20.dp))
-
-            // --- BANNER PETUALANGAN ---
-            Card(
-                shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFFA2E8DD)),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(
-                    modifier = Modifier.padding(20.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text(
-                        text = "Petualangan Hari Ini!",
-                        fontSize = 22.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = Color(0xFF006654)
-                    )
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Text(
-                        text = "Temukan 3 benda di rumah dan pelajari isyaratnya",
-                        fontSize = 14.sp,
-                        color = Color(0xFF004D3F)
-                    )
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Button(
-                        onClick = { navController.navigate(Screen.ScanObject.route) },
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFF39C12)),
-                        shape = RoundedCornerShape(25.dp),
-                        modifier = Modifier.fillMaxWidth(0.85f)
-                    ) {
-                        Text(
-                            text = "MULAI PETUALANGAN ➔",
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White
-                        )
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(20.dp))
-
-            // --- MISI HARI INI ---
-            Text(
-                text = "Misi Hari Ini",
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold,
-                color = Color(0xFF52B799)
-            )
-            Spacer(modifier = Modifier.height(10.dp))
-            Card(
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.White),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(modifier = Modifier.padding(12.dp)) {
-                    MissionItem("Pindai 2 benda di rumah", "2/2", 1.0f)
-                    HorizontalDivider(color = Color(0xFFF0F0F0), thickness = 1.dp)
-                    MissionItem("Pelajari 1 huruf baru", "1/1", 1.0f)
-                    HorizontalDivider(color = Color(0xFFF0F0F0), thickness = 1.dp)
-                    MissionItem("Menangkan 1 Permainan", "0/1", 0.0f)
-                }
-            }
-
-            Spacer(modifier = Modifier.height(20.dp))
-
-            // --- JELAJAHI KOTA ISYARAT ---
+            // 5. JELAJAHI KOTA ISYARAT
             Text(
                 text = "Jelajahi Kota Isyarat",
-                fontSize = 18.sp,
+                fontSize = 15.sp,
                 fontWeight = FontWeight.Bold,
-                color = Color(0xFF52B799)
+                color = Color(0xFF00695C),
+                modifier = Modifier.fillMaxWidth()
             )
-            Spacer(modifier = Modifier.height(12.dp))
 
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Spacer(modifier = Modifier.height(8.dp))
+
+            LazyRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
                 item {
-                    CityCard(
+                    ImageCardItem(
                         imageRes = R.drawable.rumah_ceria,
                         onClick = { navController.navigate(Screen.Map.route) }
                     )
                 }
                 item {
-                    CityCard(
+                    ImageCardItem(
                         imageRes = R.drawable.sekolah_seru,
                         onClick = { navController.navigate(Screen.Map.route) }
                     )
                 }
                 item {
-                    CityCard(
+                    ImageCardItem(
                         imageRes = R.drawable.taman_bermain,
+                        onClick = { navController.navigate(Screen.Map.route) }
+                    )
+                }
+                item {
+                    ImageCardItem(
+                        imageRes = R.drawable.dunia_buah,
+                        onClick = { navController.navigate(Screen.Map.route) }
+                    )
+                }
+                item {
+                    ImageCardItem(
+                        imageRes = R.drawable.dunia_hewan,
                         onClick = { navController.navigate(Screen.Map.route) }
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.height(30.dp))
+            // Margin ekstra di bagian paling bawah
+            Spacer(modifier = Modifier.height(28.dp))
         }
     }
 }
 
+// Sub-component Misi
 @Composable
-fun StatCard(title: String, value: String, isStar: Boolean = false, isFire: Boolean = false) {
-    Card(
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        modifier = Modifier
-            .width(105.dp)
-            .height(65.dp)
-    ) {
-        Column(
-            modifier = Modifier.fillMaxSize(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+fun HomeMissionBar(title: String, currentProgress: Int, maxProgress: Int) {
+    val isCompleted = currentProgress >= maxProgress
+    val progressFraction = (currentProgress.toFloat() / maxProgress.toFloat()).coerceIn(0f, 1f)
+
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(text = title, fontSize = 12.sp, color = Color(0xFF52B799), fontWeight = FontWeight.Bold)
             Row(verticalAlignment = Alignment.CenterVertically) {
-                if (isStar) {
-                    Icon(
-                        imageVector = Icons.Default.Star,
-                        contentDescription = null,
-                        tint = Color(0xFFFFC107),
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
+                Box(
+                    modifier = Modifier
+                        .size(18.dp)
+                        .background(
+                            if (isCompleted) Color(0xFF00A86B) else Color.LightGray,
+                            CircleShape
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (isCompleted) {
+                        Text("✓", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    }
                 }
-                Text(text = value, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFF2C3E50))
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = title,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.DarkGray
+                )
             }
+            Text(
+                text = "$currentProgress/$maxProgress",
+                fontSize = 11.sp,
+                color = Color.Gray,
+                fontWeight = FontWeight.Bold
+            )
         }
-    }
-}
 
-@Composable
-fun MissionItem(title: String, progressText: String, progressRatio: Float) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(
-            imageVector = Icons.Default.CheckCircle,
-            contentDescription = null,
-            tint = if (progressRatio >= 1.0f) Color(0xFF00A884) else Color.LightGray,
-            modifier = Modifier.size(24.dp)
-        )
-        Spacer(modifier = Modifier.width(10.dp))
-        Column(modifier = Modifier.weight(1f)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(text = title, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color(0xFF2C3E50))
-                Text(text = progressText, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color.Gray)
-            }
-            Spacer(modifier = Modifier.height(4.dp))
-            LinearProgressIndicator(
-                progress = { progressRatio },
+        Spacer(modifier = Modifier.height(4.dp))
+
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(6.dp)
+                .background(Color(0xFFE0E0E0), RoundedCornerShape(3.dp))
+        ) {
+            Box(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .height(6.dp)
-                    .clip(CircleShape),
-                color = Color(0xFF00A884),
-                trackColor = Color(0xFFE0E0E0)
+                    .fillMaxWidth(fraction = progressFraction)
+                    .fillMaxHeight()
+                    .background(Color(0xFF00A86B), RoundedCornerShape(3.dp))
             )
         }
     }
 }
 
+// Sub-component Card Gambar Kota Isyarat
 @Composable
-fun CityCard(imageRes: Int, onClick: () -> Unit) {
-    Card(
-        shape = RoundedCornerShape(20.dp),
-        modifier = Modifier
-            .width(130.dp)
-            .height(180.dp)
-            .clickable { onClick() }
-    ) {
-        Image(
-            painter = painterResource(id = imageRes),
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxSize()
-        )
-    }
+fun ImageCardItem(
+    imageRes: Int,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    Image(
+        painter = painterResource(id = imageRes),
+        contentDescription = null,
+        modifier = modifier
+            .width(110.dp)
+            .aspectRatio(0.72f)
+            .clip(RoundedCornerShape(16.dp))
+            .clickable { onClick() },
+        contentScale = ContentScale.Fit
+    )
 }
 
+// Bottom Navigation Bar Kustom
 @Composable
-fun CustomBottomNavigation(navController: NavController) {
+fun AppBottomNavigationBar(
+    navController: NavController,
+    currentRoute: String?
+) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(80.dp)
-            .background(Color.Transparent),
+            .wrapContentHeight(),
         contentAlignment = Alignment.BottomCenter
     ) {
+        // 1. KONTAINER BOTTOM BAR PUTIH DENGAN ROUNDED CORNER ATAS
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(60.dp),
+                .height(64.dp),
+            shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
             color = Color.White,
-            shadowElevation = 8.dp
+            shadowElevation = 10.dp
         ) {
             Row(
                 modifier = Modifier.fillMaxSize(),
                 horizontalArrangement = Arrangement.SpaceAround,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                // Beranda
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier.clickable { navController.navigate(Screen.Home.route) }
+                // Tab 1: Beranda
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .weight(1f)
+                        .clickable {
+                            if (currentRoute != Screen.Home.route) {
+                                navController.navigate(Screen.Home.route)
+                            }
+                        }
                 ) {
                     Image(
                         painter = painterResource(id = R.drawable.beranda),
                         contentDescription = "Beranda",
-                        modifier = Modifier.size(28.dp)
+                        modifier = Modifier.height(50.dp)
                     )
                 }
 
-                // Belajar
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier.clickable { navController.navigate(Screen.Alphabet.route) }
+                // Tab 2: Belajar -> Mengarah ke QuizScreen
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .weight(1f)
+                        .clickable {
+                            if (currentRoute != Screen.Quiz.route) {
+                                navController.navigate(Screen.Quiz.route)
+                            }
+                        }
                 ) {
                     Image(
                         painter = painterResource(id = R.drawable.belajar),
                         contentDescription = "Belajar",
-                        modifier = Modifier.size(28.dp)
+                        modifier = Modifier.height(40.dp)
                     )
                 }
 
-                Spacer(modifier = Modifier.width(50.dp)) // Space for Floating Button
+                // Spacing Kosong di Tengah
+                Spacer(modifier = Modifier.weight(1.2f))
 
-                // Permainan
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier.clickable { navController.navigate(Screen.Quiz.route) }
+                // Tab 4: Permainan -> DIUBAH KE PETA KOTA ISYARAT (Screen.Map.route)
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .weight(1f)
+                        .clickable {
+                            if (currentRoute != Screen.Map.route) {
+                                navController.navigate(Screen.Map.route)
+                            }
+                        }
                 ) {
                     Image(
                         painter = painterResource(id = R.drawable.permainan),
                         contentDescription = "Permainan",
-                        modifier = Modifier.size(28.dp)
+                        modifier = Modifier.height(50.dp)
                     )
                 }
 
-                // Profil
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier.clickable { navController.navigate(Screen.Achievement.route) }
+                // Tab 5: Profil
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .weight(1f)
+                        .clickable {
+                            if (currentRoute != Screen.Achievement.route) {
+                                navController.navigate(Screen.Achievement.route)
+                            }
+                        }
                 ) {
-                    Icon(
-                        imageVector = Icons.Default.AccountCircle,
+                    Image(
+                        painter = painterResource(id = R.drawable.avatar_anak_kecil),
                         contentDescription = "Profil",
-                        tint = Color.Gray,
-                        modifier = Modifier.size(28.dp)
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clip(CircleShape)
                     )
-                    Text(text = "Profil", fontSize = 10.sp, color = Color.Gray)
                 }
             }
         }
 
-        // Floating Camera/AR Button
+        // 2. TOMBOL PINDAI AR
         Box(
             modifier = Modifier
-                .align(Alignment.TopCenter)
-                .offset(y = (-10).dp)
-                .size(68.dp)
-                .clickable { navController.navigate(Screen.ScanObject.route) },
+                .offset(y = (-16).dp)
+                .size(76.dp)
+                .clip(CircleShape)
+                .clickable {
+                    navController.navigate(Screen.Scan.route)
+                },
             contentAlignment = Alignment.Center
         ) {
             Image(
