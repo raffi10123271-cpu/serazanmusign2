@@ -10,6 +10,9 @@ kotlin {
 }
 
 android {
+    aaptOptions {
+        noCompress("tflite")
+    }
     namespace = "com.example.serazanmusign2"
     compileSdk = 35
 
@@ -87,4 +90,8 @@ dependencies {
 
     // DataStore Preferences untuk penyimpanan lokal permanen
     implementation("androidx.datastore:datastore-preferences:1.1.1")
+
+    implementation("org.tensorflow:tensorflow-lite:2.14.0")
+    implementation("org.tensorflow:tensorflow-lite-support:0.4.4")
+
 }
