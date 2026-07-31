@@ -10,9 +10,6 @@ kotlin {
 }
 
 android {
-    aaptOptions {
-        noCompress("tflite")
-    }
     namespace = "com.example.serazanmusign2"
     compileSdk = 35
 
@@ -55,6 +52,9 @@ android {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
     }
+    androidResources {
+        noCompress += listOf("tflite")
+    }
 }
 
 dependencies {
@@ -91,7 +91,11 @@ dependencies {
     // DataStore Preferences untuk penyimpanan lokal permanen
     implementation("androidx.datastore:datastore-preferences:1.1.1")
 
-    implementation("org.tensorflow:tensorflow-lite:2.14.0")
+
+    // Ganti TensorFlow Lite biasa dengan Play Services TFLite
+    implementation("com.google.android.gms:play-services-tflite-java:16.0.1")
+    implementation("com.google.android.gms:play-services-tflite-gpu:16.2.0") // opsional
     implementation("org.tensorflow:tensorflow-lite-support:0.4.4")
+    implementation("com.google.mlkit:image-labeling:17.0.8")
 
 }
