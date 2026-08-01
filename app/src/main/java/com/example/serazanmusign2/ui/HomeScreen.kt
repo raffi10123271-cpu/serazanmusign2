@@ -304,18 +304,6 @@ fun HomeScreen(
                         onClick = { navController.navigate(Screen.Map.route) }
                     )
                 }
-                item {
-                    ImageCardItem(
-                        imageRes = R.drawable.dunia_buah,
-                        onClick = { navController.navigate(Screen.Map.route) }
-                    )
-                }
-                item {
-                    ImageCardItem(
-                        imageRes = R.drawable.dunia_hewan,
-                        onClick = { navController.navigate(Screen.Map.route) }
-                    )
-                }
             }
 
             // Margin ekstra di bagian paling bawah

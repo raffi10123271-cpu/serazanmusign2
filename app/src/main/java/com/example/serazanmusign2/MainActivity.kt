@@ -66,5 +66,16 @@ fun AppNavigation() {
             // Mengirim userViewModel yang sama ke AchievementScreen
             AchievementScreen(navController = navController, viewModel = userViewModel)
         }
+
+        // --- RUTE KUIS MAP (RUMAH CERIA, SEKOLAH SERU, TAMAN BERMAIN) ---
+        composable(Screen.RumahCeriaQuiz.route) {
+            RumahCeriaQuizScreen(navController = navController)
+        }
+        composable(Screen.SekolahSeruQuiz.route) {
+            SekolahSeruQuizScreen(navController = navController)
+        }
+        composable(Screen.TamanBermainQuiz.route) {
+            TamanBermainQuizScreen(navController = navController)
+        }
     }
 }

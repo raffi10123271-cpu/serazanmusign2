@@ -2,7 +2,6 @@ package com.example.serazanmusign2.ui
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.*
@@ -11,27 +10,22 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.serazanmusign2.R
-import com.example.serazanmusign2.navigation.Screen
-import kotlin.math.roundToInt
+import com.example.serazanmusign2.navigation.Screen // <-- Pastikan baris ini ada
 
 @Composable
 fun MapScreen(
     navController: NavController
 ) {
-    // 1. CONTAINER UTAMA
     Box(
         modifier = Modifier.fillMaxSize()
     ) {
-        // 2. GAMBAR BACKGROUND
         Image(
             painter = painterResource(id = R.drawable.bg_kota_isyarat),
             contentDescription = null,
@@ -39,21 +33,18 @@ fun MapScreen(
             contentScale = ContentScale.Crop
         )
 
-        // 3. SCAFFOLD TRANSPARAN
         Scaffold(
             containerColor = Color.Transparent,
             bottomBar = {
                 AppBottomNavigationBar(navController = navController, currentRoute = Screen.Map.route)
             }
         ) { paddingValues ->
-            // 4. AREA PETA (BOX ABSOLUT UNTUK POSISI BEBAS)
             Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(bottom = paddingValues.calculateBottomPadding())
             ) {
-
-                // --- HEADER ATAS (Tombol Back & Judul) ---
+                // Header Atas
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -87,78 +78,55 @@ fun MapScreen(
                     )
                 }
 
-                // --- ITEM-ITEM PETA DENGAN POSISI AWAL ABSOLUT (DAPAT DIGESER) ---
-
                 // Avatar Anak Kecil
-                DraggableItem(initialX = 30f, initialY = 120f) {
+                Box(
+                    modifier = Modifier
+                        .offset(x = 24.dp, y = 90.dp)
+                ) {
                     Image(
                         painter = painterResource(id = R.drawable.avatar_anak_kecil),
                         contentDescription = null,
-                        modifier = Modifier.size(90.dp)
+                        modifier = Modifier.size(80.dp)
                     )
                 }
 
                 // 1. Rumah Ceria
-                DraggableItem(initialX = 230f, initialY = 200f) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(top = 130.dp, end = 40.dp)
+                ) {
                     MapLocationItem(imageRes = R.drawable.rumah_ceria) {
-                        navController.navigate(Screen.Quiz.route)
+                        navController.navigate(Screen.RumahCeriaQuiz.route)
                     }
                 }
 
                 // 2. Sekolah Seru
-                DraggableItem(initialX = 40f, initialY = 320f) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.CenterStart)
+                        .padding(start = 30.dp, bottom = 40.dp)
+                ) {
                     MapLocationItem(imageRes = R.drawable.sekolah_seru) {
-                        navController.navigate(Screen.Quiz.route)
+                        navController.navigate(Screen.SekolahSeruQuiz.route)
                     }
                 }
 
                 // 3. Taman Bermain
-                DraggableItem(initialX = 230f, initialY = 440f) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.CenterEnd)
+                        .padding(end = 30.dp, top = 60.dp)
+                ) {
                     MapLocationItem(imageRes = R.drawable.taman_bermain) {
-                        navController.navigate(Screen.Quiz.route)
+                        navController.navigate(Screen.TamanBermainQuiz.route)
                     }
-                }
-
-                // 4. Dunia Buah
-                DraggableItem(initialX = 40f, initialY = 550f) {
-                    MapLocationItem(imageRes = R.drawable.dunia_buah) { }
-                }
-
-                // 5. Dunia Hewan (Langsung Kelihatan di Kanan Bawah!)
-                DraggableItem(initialX = 230f, initialY = 570f) {
-                    MapLocationItem(imageRes = R.drawable.dunia_hewan) { }
                 }
             }
         }
     }
 }
 
-// Sub-component untuk membuat elemen bisa digeser-geser secara bebas
-@Composable
-fun DraggableItem(
-    initialX: Float,
-    initialY: Float,
-    content: @Composable () -> Unit
-) {
-    var offsetX by remember { mutableFloatStateOf(initialX) }
-    var offsetY by remember { mutableFloatStateOf(initialY) }
-
-    Box(
-        modifier = Modifier
-            .offset { IntOffset(offsetX.roundToInt(), offsetY.roundToInt()) }
-            .pointerInput(Unit) {
-                detectDragGestures { change, dragAmount ->
-                    change.consume()
-                    offsetX += dragAmount.x
-                    offsetY += dragAmount.y
-                }
-            }
-    ) {
-        content()
-    }
-}
-
-// Sub-component Item Gambar Lokasi
 @Composable
 fun MapLocationItem(
     imageRes: Int,
